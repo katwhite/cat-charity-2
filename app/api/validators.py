@@ -1,6 +1,9 @@
+from http import HTTPStatus
+
 from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.constants import NAME_EXISTS, PROJECT_NOT_FOUND
 from app.crud.charity_project import charity_project_crud
 from app.models.charity_project import CharityProject
 
@@ -14,8 +17,8 @@ async def check_name_duplicate(
     )
     if project_id is not None:
         raise HTTPException(
-            status_code=422,
-            detail='Проект с таким именем уже существует!',
+            status_code=HTTPStatus.UNPROCESSABLE_ENTITY,
+            detail=NAME_EXISTS,
         )
 
 
@@ -28,7 +31,7 @@ async def check_project_exists(
     )
     if charity_project is None:
         raise HTTPException(
-            status_code=404,
-            detail='Проект не найден!'
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=PROJECT_NOT_FOUND
         )
     return charity_project

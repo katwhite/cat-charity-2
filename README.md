@@ -29,7 +29,7 @@
 4. Создать файл `.env` в корне проекта:
    ```env
    APP_TITLE=Благотворительный фонд поддержки котиков QRKot
-   DATABASE_URL=sqlite+aiosqlite:///./fastapi.db
+   DATABASE_URL=sqlite+aiosqlite:///./qrkot.db
 5. Применить миграции для создания базы данных:
    `alembic upgrade head`
 6. Запустить проект:

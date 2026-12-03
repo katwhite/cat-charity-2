@@ -1,8 +1,8 @@
 """Initial migration
 
-Revision ID: a5b7b0931ed1
+Revision ID: ffb2e4de359d
 Revises: 
-Create Date: 2026-12-03 05:21:10.974558
+Create Date: 2026-12-03 18:35:41.239151
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = 'a5b7b0931ed1'
+revision: str = 'ffb2e4de359d'
 down_revision: Union[str, None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -29,6 +29,8 @@ def upgrade() -> None:
     sa.Column('fully_invested', sa.Boolean(), nullable=False),
     sa.Column('create_date', sa.DateTime(), nullable=False),
     sa.Column('close_date', sa.DateTime(), nullable=True),
+    sa.CheckConstraint('full_amount > 0', name='check_full_amount_positive'),
+    sa.CheckConstraint('invested_amount <= full_amount', name='check_invested_lte_full'),
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('name')
     )
@@ -40,6 +42,8 @@ def upgrade() -> None:
     sa.Column('fully_invested', sa.Boolean(), nullable=False),
     sa.Column('create_date', sa.DateTime(), nullable=False),
     sa.Column('close_date', sa.DateTime(), nullable=True),
+    sa.CheckConstraint('full_amount > 0', name='check_full_amount_positive'),
+    sa.CheckConstraint('invested_amount <= full_amount', name='check_invested_lte_full'),
     sa.PrimaryKeyConstraint('id')
     )
     # ### end Alembic commands ###

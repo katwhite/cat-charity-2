@@ -4,7 +4,7 @@ from sqlalchemy import URL
 
 class Settings(BaseSettings):
     app_title: str = 'Благотворительный фонд поддержки котиков QRKot'
-    database_url: str | URL = 'sqlite+aiosqlite:///./fastapi.db'
+    database_url: str | URL = 'sqlite+aiosqlite:///./qrkot.db'
 
     model_config = SettingsConfigDict(env_file='.env')
 

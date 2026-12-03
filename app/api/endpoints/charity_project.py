@@ -1,9 +1,11 @@
+from http import HTTPStatus
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.validators import check_name_duplicate, check_project_exists
+from app.constants import AMOUNT_TOO_LOW, PROJECT_CLOSED, PROJECT_HAS_DONATIONS
 from app.core.db import get_async_session
 from app.crud.charity_project import charity_project_crud
 from app.schemas.charity_project import (
@@ -59,8 +61,8 @@ async def update_charity_project(
     # 1. Нельзя редактировать закрытый проект
     if charity_project.fully_invested:
         raise HTTPException(
-            status_code=400,
-            detail='Закрытый проект нельзя редактировать!'
+            status_code=HTTPStatus.BAD_REQUEST,
+            detail=PROJECT_CLOSED
         )
 
     # 2. Проверка уникальности имени
@@ -74,9 +76,8 @@ async def update_charity_project(
         obj_in.full_amount < charity_project.invested_amount
     ):
         raise HTTPException(
-            status_code=400,
-            detail='Нельзя установить значение full_amount'
-            'меньше уже вложенной суммы.'
+            status_code=HTTPStatus.BAD_REQUEST,
+            detail=AMOUNT_TOO_LOW
         )
 
     charity_project = await charity_project_crud.update(
@@ -102,8 +103,8 @@ async def delete_charity_project(
     # Нельзя удалить проект, в который уже были инвестированы средства.
     if charity_project.invested_amount > 0:
         raise HTTPException(
-            status_code=400,
-            detail='В проект были внесены средства, не подлежит удалению!'
+            status_code=HTTPStatus.BAD_REQUEST,
+            detail=PROJECT_HAS_DONATIONS
         )
 
     charity_project = await charity_project_crud.remove(
