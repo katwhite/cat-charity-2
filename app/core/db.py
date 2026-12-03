@@ -1,14 +1,10 @@
 from sqlalchemy import Integer
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 from sqlalchemy.orm import (
-    DeclarativeBase, Mapped, mapped_column, declared_attr
+    Mapped, mapped_column, declared_attr
 )
 
 from app.core.config import settings
-
-
-class Base(DeclarativeBase):
-    pass
 
 
 class CommonMixin:

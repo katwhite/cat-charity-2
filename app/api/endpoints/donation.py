@@ -35,5 +35,6 @@ async def create_donation(
 ):
     new_donation = await donation_crud.create(donation_in, session)
     await invest(session)
+    await session.commit()
     await session.refresh(new_donation)
     return new_donation

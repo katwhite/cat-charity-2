@@ -1,10 +1,10 @@
 from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, ConfigDict, PositiveInt
 
 
 class DonationBase(BaseModel):
-    full_amount: int = Field(..., gt=0)
+    full_amount: PositiveInt
     comment: Optional[str] = None
 
 

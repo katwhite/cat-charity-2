@@ -39,6 +39,7 @@ async def create_charity_project(
     await check_name_duplicate(charity_project.name, session)
     new_project = await charity_project_crud.create(charity_project, session)
     await invest(session)
+    await session.commit()
     await session.refresh(new_project)
     return new_project
 
@@ -81,6 +82,9 @@ async def update_charity_project(
     charity_project = await charity_project_crud.update(
         charity_project, obj_in, session
     )
+    await invest(session)
+    await session.commit()
+    await session.refresh(charity_project)
     return charity_project
 
 
@@ -106,4 +110,5 @@ async def delete_charity_project(
         charity_project,
         session
     )
+    await session.commit()
     return charity_project

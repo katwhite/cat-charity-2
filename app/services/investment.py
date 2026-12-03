@@ -28,16 +28,16 @@ async def invest(session: AsyncSession):
     )
     donations = donations_result.scalars().all()
 
-    # Если нет проектов или пожертвований
-    if not projects or not donations:
-        return
-
-    # 3. Жадный алгоритм распределения
+    # 3. Распределяем новые донаты по проектам
     for donation in donations:
         # Сколько денег из этого пожертвования ещё осталось
         remaining_donation = donation.full_amount - donation.invested_amount
 
         for project in projects:
+            # Если проект уже закрылся в процессе распределения, пропускаем
+            if project.fully_invested:
+                continue
+
             # Сколько денег нужно проекту
             needed_for_project = project.full_amount - project.invested_amount
 
@@ -68,5 +68,16 @@ async def invest(session: AsyncSession):
                 session.add(donation)
                 break  # Выходим из цикла по проектам
 
-    # Фиксируем все изменения в БД
-    await session.commit()
+    # Закрываем проекты, которые уже собрали сумму
+    for project in projects:
+        if (
+            not project.fully_invested
+        ) and (
+            project.invested_amount >= project.full_amount
+        ):
+            project.fully_invested = True
+            project.close_date = datetime.utcnow()
+            session.add(project)
+
+    # Не фиксируем изменения, запоминаем до коммита в БД
+    await session.flush()
